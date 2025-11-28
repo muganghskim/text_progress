@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Text Progress Analyzer</title>
+<style>
+body{font-family:Inter,Arial;margin:0;padding:18px;background:#fff;color:#0f1724}
+textarea{width:100%;height:180px;padding:12px;border-radius:8px;border:1px solid #e6edf3}
+.bar{height:12px;background:#e6edf3;border-radius:8px;overflow:hidden;margin-top:8px}
+.bar > i{height:100%;width:0;background:#60a5fa;display:block}
+.meta{display:flex;justify-content:space-between;margin-top:6px}
+</style>
+</head>
+<body>
+<h2>Text Progress Analyzer</h2>
+<textarea id="ta" placeholder="Start typing..."></textarea>
+<div class="bar"><i id="gauge"></i></div>
+<div class="meta"><div id="count">0 chars / 0 words</div><div id="goalwrap">Goal: <input id="goal" type="number" value="500" style="width:80px"></div></div>
+<script>
+const KEY='text-progress-v1';
+const ta=document.getElementById('ta'),gauge=document.getElementById('gauge'),count=document.getElementById('count'),goal=document.getElementById('goal');
+let state=JSON.parse(localStorage.getItem(KEY)||'{}');ta.value=state.text||'';goal.value=state.goal||500;
+function update(){const text=ta.value;const chars=text.length;const words=(text.trim().match(/\S+/g)||[]).length;count.textContent=`${chars} chars / ${words} words`;const pct=Math.min(100, Math.round(chars/(+goal.value)*100));gauge.style.width=pct+'%';localStorage.setItem(KEY,JSON.stringify({text,goal:+goal.value}))}
+ta.addEventListener('input',update);goal.addEventListener('change',update);update();
+</script>
